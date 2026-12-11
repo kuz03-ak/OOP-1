@@ -1,0 +1,583 @@
+\documentclass[a4paper,14pt]{extarticle}
+
+% Геометрия страницы (как в образце / ГОСТ)
+\usepackage[left=30mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+
+% Шрифты и русский язык (XeLaTeX)
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+
+\setmainfont{CMU Serif}
+\setsansfont{CMU Sans Serif}
+\setmonofont[Scale=0.84, Ligatures=NoCommon]{CMU Typewriter Text}
+
+% Межстрочный интервал и абзацы
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\emergencystretch=3em
+
+% Списки
+\usepackage{enumitem}
+\setlist[itemize,1]{label=\textbullet, leftmargin=1.5cm, itemsep=0.35em, parsep=0pt, topsep=0.4em}
+\setlist[itemize,2]{label=--, leftmargin=1.0cm, itemsep=0.3em, parsep=0pt, topsep=0.3em}
+\setlist[enumerate,1]{leftmargin=1.5cm, itemsep=0.45em, parsep=0pt, topsep=0.4em}
+
+% Заголовки разделов
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.6em}
+\titlespacing*{\subsubsection}{0pt}{1.0em}{0.5em}
+
+% Подписи к рисункам
+\usepackage{caption}
+\DeclareCaptionLabelSeparator{dash}{~--~}
+\captionsetup[figure]{
+    name=Рисунок,
+    labelsep=dash,
+    justification=centering,
+    font=normalsize,
+    skip=8pt
+}
+
+% Графика и UML-диаграммы в TikZ
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart, positioning, arrows.meta, calc}
+
+% Ссылки
+\usepackage[hidelinks]{hyperref}
+
+% Вспомогательная команда для кода в тексте
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Стили для UML-диаграмм в стиле PlantUML
+\definecolor{umlbg}{HTML}{FEFECE}
+\definecolor{umlborder}{HTML}{A80036}
+\definecolor{umlabstract}{HTML}{B4A7E5}
+\definecolor{umlclass}{HTML}{ADD1B2}
+\definecolor{umlheaderbg}{HTML}{F0F4FF}
+\definecolor{umlcppbg}{HTML}{F2FAF2}
+
+\newcommand{\umlbadge}[2]{%
+    \tikz[baseline=(c.base)]{%
+        \node[circle, draw=umlborder!80!black, fill=#1, inner sep=1pt, minimum size=11pt, font=\sffamily\bfseries\scriptsize] (c) {#2};%
+    }%
+}
+
+\begin{document}
+
+% ==================== ТИТУЛЬНЫЙ ЛИСТ ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\setstretch{1.25}
+МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+РОССИЙСКОЙ ФЕДЕРАЦИИ\\[0.2em]
+ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ\\
+ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ\\
+«ВЯТСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ»\\[0.2em]
+Институт математики и информационных систем\\
+Факультет автоматики и вычислительной техники\\
+Кафедра электронных вычислительных машин
+\end{center}
+
+\vfill
+
+\begin{center}
+\setstretch{1.3}
+Отчёт по лабораторной работе №1\\
+по дисциплине\\
+«Объектно-ориентированное программирование»\\
+«Разработка иерархии классов. Инкапсуляция, наследование и\\
+полиморфизм в C++»
+\end{center}
+
+\vfill
+
+\noindent
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r}
+Выполнил студент гр. ИВТб-3302-05-00 & \underline{\hspace{2.4cm}}~/Кузнецов А.Д./ \\[0.4em]
+Проверил руководитель преподаватель & \underline{\hspace{2.4cm}}~/Шмакова Н.А./ \\
+\end{tabular*}
+
+\vspace{3.2cm}
+
+\begin{center}
+\setstretch{1.2}
+Киров\\
+2026
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+
+% ==================== 1. ЦЕЛИ РАБОТЫ ====================
+\section{Цели работы}
+
+Изучение и практическое применение основных принципов объектно-ориентированного программирования (ООП):
+\begin{itemize}
+    \item Реализация абстрактных классов и виртуальных функций.
+    \item Организация иерархии наследования.
+    \item Обеспечение инкапсуляции данных через механизмы доступа.
+    \item Использование полиморфизма для управления объектами через указатели базового типа.
+    \item Работа с динамической памятью и приведением типов (\code{static\_cast}, \code{dynamic\_cast}).
+\end{itemize}
+
+% ==================== 2. ОПИСАНИЕ ПРЕДМЕТНОЙ ОБЛАСТИ ====================
+\section{Описание предметной области}
+
+В качестве предметной области выбрана информационная система каталога и цифровой дистрибуции видеоигр (Game Store). Система предназначена для хранения, просмотра, расчёта стоимости и обработки различных видов цифровых игровых изданий: одиночных сюжетных игр и сетевых онлайн-игр. Данная предметная область позволяет наглядно продемонстрировать наследование (общие атрибуты игры~--- название, студия-разработчик и базовая стоимость~--- и специфические характеристики конкретных типов игр) и полиморфизм (единый интерфейс получения типа, подробного описания, особенности и изменения ключевого свойства для разных видов игр).
+
+\newpage
+
+% ==================== 3. ИЕРАРХИЯ КЛАССОВ ====================
+\section{Иерархия классов}
+
+Иерархия построена на основе одного базового абстрактного класса \code{Game}, двух производных классов (\code{SinglePlayerGame}, \code{MultiplayerGame}) и модуля точки входа \code{main.cpp} (Рисунок~\ref{fig:classes}). Архитектура исходных заголовочных файлов (\code{.h}) и файлов реализации (\code{.cpp}) приведена на рисунке~\ref{fig:modules}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    umlbox/.style={
+        rectangle split,
+        rectangle split parts=3,
+        rectangle split part align={center, left, left},
+        draw=umlborder,
+        line width=0.8pt,
+        fill=umlbg,
+        font=\sffamily\footnotesize,
+        inner xsep=6pt,
+        inner ysep=4pt,
+        rounded corners=1.5pt
+    },
+    inherit/.style={
+        -{Triangle[open, fill=white, length=4mm, width=3.2mm]},
+        draw=umlborder,
+        line width=0.9pt
+    },
+    assoc/.style={
+        -{Stealth[length=3mm, width=2.2mm]},
+        draw=umlborder,
+        line width=0.8pt
+    },
+    create/.style={
+        dashed,
+        -{Stealth[length=3mm, width=2.2mm]},
+        draw=umlborder,
+        line width=0.8pt
+    },
+    edgelabel/.style={
+        font=\sffamily\footnotesize,
+        fill=white,
+        inner sep=2pt
+    }
+]
+
+% --- Базовый абстрактный класс Game (сверху справа) ---
+\node[umlbox] (game) at (5.6, 0) {%
+    \umlbadge{umlabstract}{A}\hspace{4pt}\shortstack[c]{%
+        {\scriptsize\itshape «Game.h / Game.cpp»}\\[-1pt]
+        {\bfseries\itshape Game}%
+    }
+    \nodepart{second}
+    \begin{tabular}{@{}l@{}}
+        -title : std::string \\
+        -developer : std::string \\
+        -basePrice : double = 0.0
+    \end{tabular}
+    \nodepart{third}
+    \begin{tabular}{@{}l@{}}
+        +Game(title: std::string, developer: std::string, basePrice: double) \\
+        +Game(title: std::string, developer: std::string) \\
+        +$\sim$Game() \\
+        +getTitle() : std::string \\
+        +setTitle(value: const std::string\&) : void \\
+        +getDeveloper() : std::string \\
+        +setDeveloper(value: const std::string\&) : void \\
+        +getBasePrice() : double \\
+        +setBasePrice(value: double) : void \\
+        +shortInfo() : std::string \\
+        +isSameDeveloper(other: const Game\&) : bool \\
+        +applyDiscount(percent: double) : void \\
+        +addDlc(double) : void \\
+        +removeDlc() : void \\
+        +switchRegion() : void \\
+        +toggleBattlePass() : void \\
+        \itshape +type() : std::string \\
+        \itshape +description() : std::string \\
+        \itshape +changeProperty() : void \\
+        \itshape +feature() : std::string
+    \end{tabular}
+};
+
+% --- Модуль точки входа main.cpp (сверху слева относительно Game) ---
+\node[umlbox, left=3.6cm of game.west, anchor=east, yshift=0.8cm] (mainmod) {%
+    \umlbadge{umlclass}{C}\hspace{4pt}\shortstack[c]{%
+        {\scriptsize\itshape «точка входа»}\\[-1pt]
+        {\bfseries main.cpp}%
+    }
+    \nodepart{second}
+    \begin{tabular}{@{}l@{}}
+        -games : std::vector<std::unique\_ptr<Game>{}>
+    \end{tabular}
+    \nodepart{third}
+    \begin{tabular}{@{}l@{}}
+        +main() : int
+    \end{tabular}
+};
+
+% --- Дочерний класс SinglePlayerGame (снизу слева) ---
+\node[umlbox, below=2.6cm of game.south, anchor=north east, xshift=-0.8cm] (spgame) {%
+    \umlbadge{umlclass}{C}\hspace{4pt}\shortstack[c]{%
+        {\scriptsize\itshape «SinglePlayerGame.h / SinglePlayerGame.cpp»}\\[-1pt]
+        {\bfseries SinglePlayerGame}%
+    }
+    \nodepart{second}
+    \begin{tabular}{@{}l@{}}
+        -storyHours : int = 10 \\
+        -hasDlc : bool = false \\
+        -dlcPrice : double = 0.0
+    \end{tabular}
+    \nodepart{third}
+    \begin{tabular}{@{}l@{}}
+        +SinglePlayerGame() \\
+        +SinglePlayerGame(title: std::string, developer: std::string) \\
+        +SinglePlayerGame(title, developer, basePrice, \\
+        \quad storyHours, hasDlc, dlcPrice) \\
+        +SinglePlayerGame(other: const SinglePlayerGame\&) \\
+        +getStoryHours() : int \\
+        +setStoryHours(value: int) : void \\
+        +isDlcIncluded() : bool \\
+        +setHasDlc(value: bool) : void \\
+        +getDlcPrice() : double \\
+        +setDlcPrice(value: double) : void \\
+        +addDlc(price: double) : void \\
+        +removeDlc() : void \\
+        +calculateBundlePrice(dlcDiscountPercent: double = 10.0) : double \\
+        +calculateCompletionDays(hoursPerDay: double, customHours: int = 0) : int \\
+        +calculateTotalPrice() : double \\
+        +type() : std::string \\
+        +description() : std::string \\
+        +changeProperty() : void \\
+        +feature() : std::string
+    \end{tabular}
+};
+
+% --- Дочерний класс MultiplayerGame (снизу справа) ---
+\node[umlbox, right=1.2cm of spgame.north east, anchor=north west] (mpgame) {%
+    \umlbadge{umlclass}{C}\hspace{4pt}\shortstack[c]{%
+        {\scriptsize\itshape «MultiplayerGame.h / MultiplayerGame.cpp»}\\[-1pt]
+        {\bfseries MultiplayerGame}%
+    }
+    \nodepart{second}
+    \begin{tabular}{@{}l@{}}
+        -maxPlayers : int = 16 \\
+        -serverRegion : std::string = "Европа" \\
+        -hasBattlePass : bool = false
+    \end{tabular}
+    \nodepart{third}
+    \begin{tabular}{@{}l@{}}
+        +MultiplayerGame() \\
+        +MultiplayerGame(title: std::string, developer: std::string) \\
+        +MultiplayerGame(title, developer, basePrice, \\
+        \quad maxPlayers, serverRegion, hasBattlePass) \\
+        +MultiplayerGame(other: const MultiplayerGame\&) \\
+        +getMaxPlayers() : int \\
+        +setMaxPlayers(value: int) : void \\
+        +getServerRegion() : std::string \\
+        +setServerRegion(value: const std::string\&) : void \\
+        +isBattlePassIncluded() : bool \\
+        +setBattlePass(value: bool) : void \\
+        +switchRegion() : void \\
+        +toggleBattlePass() : void \\
+        +calculateBulkPrice(copiesCount: int, discountPercent: double = 15.0) : double \\
+        +calculateTeamsCount(teamSize: int) : int \\
+        +type() : std::string \\
+        +description() : std::string \\
+        +changeProperty() : void \\
+        +feature() : std::string
+    \end{tabular}
+};
+
+% --- Связи ---
+% main.cpp управляет вектором Game
+\draw[assoc] (mainmod.east) -- node[above=2pt, font=\sffamily\footnotesize] {управляет вектором} (game.west |- mainmod.east);
+
+% main.cpp создаёт SinglePlayerGame и MultiplayerGame
+\draw[create] ($(mainmod.south)+(-1.2,0)$) -- node[edgelabel, pos=0.62] {создаёт} ($(spgame.north)+(-1.5,0)$);
+\draw[create, rounded corners=12pt] ($(mainmod.south)+(1.0,0)$) -- ($(game.south west)+(-0.7,-0.85)$) -- node[edgelabel, pos=0.45] {создаёт} ($(mpgame.north)+(-2.2,0)$);
+
+% Наследование от Game
+\draw[inherit] ($(spgame.north)+(3.4,0)$) -- ($(game.south)+(-2.2,0)$);
+\draw[inherit] ($(mpgame.north)+(0.0,0)$) -- ($(game.south)+(1.8,0)$);
+
+\end{tikzpicture}%
+}
+\caption{Диаграмма всех классов и точки входа приложения}
+\label{fig:classes}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    hfile/.style={
+        rectangle,
+        draw=umlborder,
+        line width=0.75pt,
+        fill=umlheaderbg,
+        rounded corners=2pt,
+        minimum width=4.2cm,
+        minimum height=1.1cm,
+        align=center,
+        font=\sffamily\small
+    },
+    cfile/.style={
+        rectangle,
+        draw=umlborder,
+        line width=0.75pt,
+        fill=umlcppbg,
+        rounded corners=2pt,
+        minimum width=4.2cm,
+        minimum height=1.1cm,
+        align=center,
+        font=\sffamily\small
+    },
+    inc/.style={
+        dashed,
+        -{Stealth[length=2.8mm, width=2mm]},
+        draw=umlborder,
+        line width=0.75pt
+    },
+    inclabel/.style={
+        font=\sffamily\scriptsize,
+        fill=white,
+        inner sep=1.5pt
+    }
+]
+
+% Заголовочные файлы
+\node[hfile] (gameh) at (0, 3.6) {{\scriptsize\itshape «header»}\\\bfseries Game.h};
+\node[hfile] (sph) at (-5.6, 0.9) {{\scriptsize\itshape «header»}\\\bfseries SinglePlayerGame.h};
+\node[hfile] (mph) at (5.6, 0.9) {{\scriptsize\itshape «header»}\\\bfseries MultiplayerGame.h};
+
+% Файлы реализации
+\node[cfile] (gamecpp) at (0.6, 0.9) {{\scriptsize\itshape «source»}\\\bfseries Game.cpp};
+\node[cfile] (spcpp) at (-5.6, -2.0) {{\scriptsize\itshape «source»}\\\bfseries SinglePlayerGame.cpp};
+\node[cfile] (mpcpp) at (5.6, -2.0) {{\scriptsize\itshape «source»}\\\bfseries MultiplayerGame.cpp};
+\node[cfile, fill=umlbg] (maincpp) at (0, -2.0) {{\scriptsize\itshape «entry point»}\\\bfseries main.cpp};
+
+% Зависимости #include
+\draw[inc] (sph.north) -- node[inclabel, pos=0.5] {\#include} (gameh.south west);
+\draw[inc] (mph.north) -- node[inclabel, pos=0.5] {\#include} (gameh.south east);
+\draw[inc] (gamecpp.north) -- node[inclabel, pos=0.5] {\#include} ($(gameh.south)+(0.6,0)$);
+
+\draw[inc] (spcpp.north) -- node[inclabel, pos=0.5] {\#include} (sph.south);
+\draw[inc] (mpcpp.north) -- node[inclabel, pos=0.5] {\#include} (mph.south);
+
+% main.cpp подключает все три заголовка
+\draw[inc] (maincpp.north west) -- node[inclabel, pos=0.5] {\#include} (sph.south east);
+\draw[inc] (maincpp.north east) -- node[inclabel, pos=0.5] {\#include} (mph.south west);
+\draw[inc, rounded corners=8pt] ($(maincpp.north)+(-1.1,0)$) -- (-2.5, -0.5) -- (-2.5, 1.9) -- node[inclabel, pos=0.45] {\#include} ($(gameh.south)+(-1.0,0)$);
+
+\end{tikzpicture}%
+}
+\caption{Архитектура заголовочных файлов (\code{.h}) и файлов реализации (\code{.cpp})}
+\label{fig:modules}
+\end{figure}
+
+\subsection{Описание диаграмм классов и модулей}
+
+\begin{itemize}
+    \item \textbf{Диаграмма классов (Рисунок~\ref{fig:classes}):} отражает абстрактный класс \code{Game}, его наследников \code{SinglePlayerGame} и \code{MultiplayerGame}, а также модуль \code{main.cpp}, который управляет полиморфным вектором \code{std::vector<\allowbreak std::unique\_ptr<\allowbreak Game>{}> games} и создаёт объекты производных классов через \code{std::make\_unique}.
+    \item \textbf{Диаграмма файлов \code{.h} и \code{.cpp} (Рисунок~\ref{fig:modules}):} проект разделён на заголовочные файлы с объявлениями классов (\code{Game.h}, \code{SinglePlayerGame.h}, \code{MultiplayerGame.h}) и файлы реализации (\code{Game.cpp}, \code{SinglePlayerGame.cpp}, \code{MultiplayerGame.cpp}, \code{main.cpp}). Заголовки \code{SinglePlayerGame.h} и \code{MultiplayerGame.h} подключают \code{Game.h}, каждый \code{.cpp}-файл подключает свой заголовок, а \code{main.cpp} объединяет все три модуля.
+\end{itemize}
+
+% ==================== 3.2 ДЕТАЛЬНОЕ ОПИСАНИЕ СТРУКТУРЫ КЛАССОВ ====================
+\subsection{Детальное описание структуры классов и полей}
+
+Ниже приведены полные сигнатуры полей, конструкторов и методов для каждого из разработанных классов системы каталога и цифровой дистрибуции видеоигр.
+
+% --- 3.2.1 Game ---
+\subsubsection{Базовый абстрактный класс \code{Game}}
+
+Определяет общий инвариант и интерфейс для всех видов видеоигр в каталоге. Прямое создание экземпляров данного класса невозможно.
+
+\begin{itemize}
+    \item \textbf{Спецификаторы доступа полей:} \code{private} (доступ к полям закрыт извне и осуществляется через публичные геттеры и сеттеры с проверкой корректности данных).
+    \item \textbf{Поля класса (\code{private}):}
+    \begin{itemize}
+        \item \code{private std::string title}~--- строка, содержащая название игры.
+        \item \code{private std::string developer}~--- строка, содержащая название студии-разработчика.
+        \item \code{private double basePrice = 0.0}~--- вещественное значение базовой стоимости игры в рублях.
+    \end{itemize}
+    \item \textbf{Конструкторы и деструктор (\code{public}):}
+    \begin{itemize}
+        \item \code{public Game(std::string title, std::string developer, double basePrice)}~--- основной конструктор с параметрами для инициализации базовых полей через сеттеры.
+        \item \code{public Game(std::string title, std::string developer)}~--- перегруженный конструктор с двумя параметрами, делегирующий вызов основному конструктору со стоимостью \code{0.0}.
+        \item \code{public virtual $\sim$Game() = default}~--- виртуальный деструктор по умолчанию для корректного удаления производных объектов через указатель базового типа.
+    \end{itemize}
+    \item \textbf{Методы доступа (геттеры и сеттеры, \code{public}):}
+    \begin{itemize}
+        \item \code{public std::string getTitle() const}~--- геттер названия игры.
+        \item \code{public void setTitle(const std::string\& value)}~--- сеттер названия игры (проверяет, что строка не пустая).
+        \item \code{public std::string getDeveloper() const}~--- геттер студии-разработчика.
+        \item \code{public void setDeveloper(const std::string\& value)}~--- сеттер разработчика (проверяет, что строка не пустая).
+        \item \code{public double getBasePrice() const}~--- геттер базовой цены.
+        \item \code{public void setBasePrice(double value)}~--- сеттер базовой цены (проверяет неотрицательность значения \code{value >= 0.0}).
+    \end{itemize}
+    \item \textbf{Собственные методы (\code{public}):}
+    \begin{itemize}
+        \item \code{public std::string shortInfo() const}~--- общий метод формирования краткой справки вида «Название (Разработчик)~--- Цена руб.».
+        \item \code{public bool isSameDeveloper(const Game\& other) const}~--- общий метод сравнения студий-разработчиков двух игр.
+        \item \code{public void applyDiscount(double percent)}~--- общий метод применения процентной скидки к базовой цене (проверяет условие \code{0.0 < percent <= 100.0}).
+    \end{itemize}
+    \item \textbf{Абстрактные (чистые виртуальные) методы (\code{public}):}
+    \begin{itemize}
+        \item \code{public virtual std::string type() const = 0}~--- получение типа видеоигры.
+        \item \code{public virtual std::string description() const = 0}~--- формирование полного описания игры.
+        \item \code{public virtual void changeProperty() = 0}~--- изменение характерного свойства игры.
+        \item \code{public virtual std::string feature() const = 0}~--- определение особенности игры.
+    \end{itemize}
+    \item \textbf{Виртуальные методы с реализацией по умолчанию (\code{public}):}
+    \begin{itemize}
+        \item \code{public virtual void addDlc(double) \{\}}~--- виртуальный метод добавления сюжетного дополнения (DLC).
+        \item \code{public virtual void removeDlc() \{\}}~--- виртуальный метод удаления DLC из покупки.
+        \item \code{public virtual void switchRegion() \{\}}~--- виртуальный метод переключения региона серверов.
+        \item \code{public virtual void toggleBattlePass() \{\}}~--- виртуальный метод переключения статуса сезонного пропуска (Battle Pass).
+    \end{itemize}
+\end{itemize}
+
+% --- 3.2.2 SinglePlayerGame ---
+\subsubsection{Дочерний класс \code{SinglePlayerGame}}
+
+Описывает одиночные сюжетные видеоигры в каталоге магазина.
+
+\begin{itemize}
+    \item \textbf{Поля класса (секция \code{private}):}
+    \begin{itemize}
+        \item \code{private int storyHours = 10}~--- целочисленная продолжительность сюжетной кампании в часах (положительное число).
+        \item \code{private bool hasDlc = false}~--- признак включения сюжетного дополнения в покупку (\code{true}~--- включено, \code{false}~--- не включено).
+        \item \code{private double dlcPrice = 0.0}~--- вещественная стоимость дополнения в рублях (неотрицательное число).
+    \end{itemize}
+    \item \textbf{Конструкторы (\code{public}):}
+    \begin{itemize}
+        \item \code{public SinglePlayerGame()}~--- конструктор по умолчанию (делегирует вызов в полный конструктор с ценой \code{999.0} руб., сюжетом \code{15} ч. и без DLC).
+        \item \code{public SinglePlayerGame(\allowbreak std::string title, std::string developer)}~--- конструктор с двумя параметрами (устанавливает базовую цену \code{1499.0} руб., \code{20} ч. сюжета, без DLC).
+        \item \code{public SinglePlayerGame(\allowbreak std::string title, std::string developer, double basePrice, int storyHours, bool hasDlc, double dlcPrice)}~--- полный конструктор с шестью параметрами.
+        \item \code{public SinglePlayerGame(\allowbreak const SinglePlayerGame\& other) = default}~--- конструктор копирования.
+    \end{itemize}
+    \item \textbf{Методы доступа (геттеры и сеттеры, \code{public}):}
+    \begin{itemize}
+        \item \code{public int getStoryHours() const}~--- геттер продолжительности сюжета.
+        \item \code{public void setStoryHours(int value)}~--- сеттер продолжительности сюжета (проверяет положительность значения \code{value > 0}).
+        \item \code{public bool isDlcIncluded() const}~--- геттер признака наличия DLC.
+        \item \code{public void setHasDlc(bool value)}~--- сеттер признака наличия DLC.
+        \item \code{public double getDlcPrice() const}~--- геттер стоимости DLC.
+        \item \code{public void setDlcPrice(double value)}~--- сеттер стоимости DLC (проверяет условие \code{value >= 0.0}).
+    \end{itemize}
+    \item \textbf{Собственные методы (\code{public}):}
+    \begin{itemize}
+        \item \code{public double calculateBundlePrice(\allowbreak double dlcDiscountPercent = 10.0) const}~--- расчёт итоговой стоимости комплекта (игра + DLC) с учётом процентной скидки на дополнение.
+        \item \code{public int calculateCompletionDays(\allowbreak double hoursPerDay, int customHours = 0) const}~--- расчёт количества дней на прохождение сюжета при заданном числе часов в день (с округлением вверх через \code{std::ceil}).
+        \item \code{public double calculateTotalPrice() const}~--- расчёт общей цены покупки с учётом стоимости DLC без скидки.
+    \end{itemize}
+    \item \textbf{Реализация абстрактных методов базового класса (\code{public}, \code{override}):}
+    \begin{itemize}
+        \item \code{public std::string type() const override}~--- возврат типа («Одиночная сюжетная игра»).
+        \item \code{public std::string description() const override}~--- формирование полного описания одиночной игры с длительностью сюжета, статусом DLC и итоговой ценой.
+        \item \code{public void changeProperty() override}~--- переключение наличия DLC в заказе (удаляет DLC либо добавляет его за \code{599.0} руб.).
+        \item \code{public std::string feature() const override}~--- оценка масштаба игры («Эпическая сюжетная сага» при \code{storyHours > 30}, иначе «Компактная сюжетная игра»).
+    \end{itemize}
+    \item \textbf{Переопределённые виртуальные методы (\code{public}, \code{override}):}
+    \begin{itemize}
+        \item \code{public void addDlc(double price) override}~--- добавление DLC к покупке с установкой цены и увеличением сюжета на \code{10} часов.
+        \item \code{public void removeDlc() override}~--- исключение DLC из покупки, обнуление его цены и уменьшение длительности сюжета на \code{10} часов.
+    \end{itemize}
+\end{itemize}
+
+% --- 3.2.3 MultiplayerGame ---
+\subsubsection{Дочерний класс \code{MultiplayerGame}}
+
+Описывает сетевые многопользовательские онлайн-игры цифрового каталога.
+
+\begin{itemize}
+    \item \textbf{Поля класса (секция \code{private}):}
+    \begin{itemize}
+        \item \code{private int maxPlayers = 16}~--- целочисленная максимальная вместимость сервера или лобби (значение больше \code{1}).
+        \item \code{private std::string serverRegion = "Европа"}~--- строковое обозначение серверного региона (например, «Европа», «Сев. Америка»).
+        \item \code{private bool hasBattlePass = false}~--- признак включения сезонного боевого пропуска в покупку.
+    \end{itemize}
+    \item \textbf{Конструкторы (\code{public}):}
+    \begin{itemize}
+        \item \code{public MultiplayerGame()}~--- конструктор по умолчанию (делегирует вызов в полный конструктор: цена \code{1499.0} руб., \code{32} игрока, регион «Европа», без Battle Pass).
+        \item \code{public MultiplayerGame(\allowbreak std::string title, std::string developer)}~--- конструктор с двумя параметрами (устанавливает цену \code{0.0} руб., \code{10} игроков, регион «Европа», без Battle Pass).
+        \item \code{public MultiplayerGame(\allowbreak std::string title, std::string developer, double basePrice, int maxPlayers, std::string serverRegion, bool hasBattlePass)}~--- полный конструктор с шестью параметрами.
+        \item \code{public MultiplayerGame(\allowbreak const MultiplayerGame\& other) = default}~--- конструктор копирования.
+    \end{itemize}
+    \item \textbf{Методы доступа (геттеры и сеттеры, \code{public}):}
+    \begin{itemize}
+        \item \code{public int getMaxPlayers() const}~--- геттер максимального числа игроков.
+        \item \code{public void setMaxPlayers(int value)}~--- сеттер вместимости сервера (проверяет условие \code{value > 1}).
+        \item \code{public std::string getServerRegion() const}~--- геттер региона серверов.
+        \item \code{public void setServerRegion(const std::string\& value)}~--- сеттер серверного региона (проверяет непустоту строки).
+        \item \code{public bool isBattlePassIncluded() const}~--- геттер статуса боевого пропуска.
+        \item \code{public void setBattlePass(bool value)}~--- сеттер статуса боевого пропуска.
+    \end{itemize}
+    \item \textbf{Собственные методы (\code{public}):}
+    \begin{itemize}
+        \item \code{public double calculateBulkPrice(\allowbreak int copiesCount, double discountPercent = 15.0) const}~--- расчёт стоимости групповой покупки нескольких копий игры с учётом процентной скидки.
+        \item \code{public int calculateTeamsCount(int teamSize) const}~--- расчёт количества полных команд (сквадов) заданного размера, помещающихся на сервере.
+    \end{itemize}
+    \item \textbf{Реализация абстрактных методов базового класса (\code{public}, \code{override}):}
+    \begin{itemize}
+        \item \code{public std::string type() const override}~--- возврат типа («Сетевая онлайн-игра»).
+        \item \code{public std::string description() const override}~--- формирование полного описания параметров сетевой игры.
+        \item \code{public void changeProperty() override}~--- смена серверного региона через вызов \code{switchRegion()}.
+        \item \code{public std::string feature() const override}~--- классификация по масштабу («Масштабные онлайн-баталии» при \code{maxPlayers >= 32}, иначе «Сессионный кооператив»).
+    \end{itemize}
+    \item \textbf{Переопределённые виртуальные методы (\code{public}, \code{override}):}
+    \begin{itemize}
+        \item \code{public void switchRegion() override}~--- переключение региона серверов между «Европа» и «Сев. Америка».
+        \item \code{public void toggleBattlePass() override}~--- инвертирование признака включения сезонного пропуска.
+    \end{itemize}
+\end{itemize}
+
+% --- 3.2.4 main.cpp ---
+\subsubsection{Модуль \code{main.cpp} (точка входа)}
+
+Связывает модули \code{Game.h}, \code{SinglePlayerGame.h} и \code{MultiplayerGame.h} и демонстрирует полиморфную работу с объектами.
+
+\begin{itemize}
+    \item \textbf{Локальные структуры данных:} \code{std::vector<\allowbreak std::unique\_ptr<\allowbreak Game>{}> games}~--- динамический контейнер умных указателей на базовый класс \code{Game}.
+    \item \textbf{Собственная функция точки входа:} \code{int main()}~--- настраивает кодировку UTF-8 в консоли Windows, создаёт экземпляры \code{SinglePlayerGame} и \code{MultiplayerGame} всеми доступными конструкторами (включая копирование через \code{dynamic\_cast}), вызывает общие, полиморфные и собственные расчётные методы, а также демонстрирует приведение типов и изменение свойств объектов.
+\end{itemize}
+
+\newpage
+
+% ==================== 4. ОСОБЕННОСТИ РЕАЛИЗАЦИИ ====================
+\section{Особенности реализации}
+
+\begin{enumerate}
+    \item \textbf{Наследование:} Наследование обеспечивает повторное использование кода и выстраивание логической иерархии сущностей. Производные классы \code{SinglePlayerGame} и \code{MultiplayerGame} открыто наследуют (\code{public Game}) общие атрибуты и поведение абстрактного родительского класса \code{Game}, дополняя их собственными полями, расчётными методами и делегирующими конструкторами.
+    \item \textbf{Инкапсуляция:} Все поля базового и производных классов объявлены в закрытой секции \code{private}. Чтение и модификация состояния объектов выполняются исключительно через публичные геттеры и сеттеры, содержащие валидацию входных значений (проверку непустых строк названия, разработчика и региона, неотрицательной цены, положительного времени прохождения и числа игроков больше единицы).
+    \item \textbf{Полиморфизм:} В функции \code{main} организован динамический контейнер умных указателей базового типа \code{std::vector<\allowbreak std::unique\_ptr<\allowbreak Game>{}> games}. Обработка одиночных и сетевых игр выполняется единообразно через базовый интерфейс (\code{type()}, \code{description()}, \code{feature()}, \code{changeProperty()}), а виртуальный деструктор \code{$\sim$Game()} гарантирует корректное освобождение памяти при уничтожении объектов.
+    \item \textbf{Приведение типов:} Для безопасного доступа к конструкторам копирования и специфическим методам производных классов во время выполнения применяется оператор динамического приведения типов \code{dynamic\_cast} (копирование объектов \code{SinglePlayerGame} и \code{MultiplayerGame} из полиморфной коллекции и вызов расчётных методов \code{calculateBulkPrice()}, \code{calculateTeamsCount()}). Оператор \code{static\_cast} используется для явного преобразования числовых типов при вычислении количества дней прохождения и форматировании стоимости DLC в \code{SinglePlayerGame}, а также для статического приведения по иерархии классов при вызове методов \code{calculateBundlePrice()} и \code{calculateCompletionDays()}.
+\end{enumerate}
+
+\newpage
+
+% ==================== 5. ВЫВОДЫ ====================
+\section{Выводы}
+
+В ходе выполнения лабораторной работы на языке C++ была спроектирована и реализована иерархия классов для предметной области «Каталог и цифровая дистрибуция видеоигр». Использование абстрактного базового класса \code{Game} с чистыми виртуальными функциями позволило задать единый контракт для всех видов цифровых игр и обеспечить расширяемость системы без изменения клиентского кода. Практическое применение инкапсуляции, наследования, динамического полиморфизма через коллекцию умных указателей базового типа и операторов приведения типов \code{dynamic\_cast} и \code{static\_cast} продемонстрировало удобство и надёжность объектно-ориентированного подхода при работе с разнородными объектами.
+
+\end{document}
