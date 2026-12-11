@@ -1,0 +1,6 @@
+*.exe
+*.o
+*.obj
+*.pdb
+123.md
+.vscode/
